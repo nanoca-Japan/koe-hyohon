@@ -569,7 +569,7 @@ body.meishi-mode #meishi-band{display:block}
       <!-- 咲く名刺（?meishi=1 のときだけ現れる、店主の道具） -->
       <div id="meishi-box">
         <div class="order-h">声名刺をつくる</div>
-        <div class="order-sub" style="text-align:left">いま録音した挨拶の声から、その方だけの花束が咲きます。開いた相手には、誕生の映像と音楽のあとに<b>連絡先の面</b>が現れます。声そのものは送信されません。</div>
+        <div class="order-sub" style="text-align:left">いま吹き込んでもらった「はじめまして」の声から、その方の花が咲きました。QRやリンクを開いた相手のスマホで同じ花が咲き、そのあとに<b>連絡先の面</b>が現れます。声そのものは送信も保存もしません（出会いの帳には花の記録だけが残ります）。</div>
         <textarea id="meishi-t" maxlength="140" placeholder="添え書き（任意・例：本日はありがとうございました）" rows="2"></textarea>
         <button class="order-btn" onclick="meishiShare('qr')">その場で渡す（QRを出す）　→</button>
         <button class="order-btn" style="margin-top:8px" onclick="meishiShare('link')">オンラインで送る（LINE・メール）　→</button>
@@ -724,6 +724,7 @@ const CARD_PROFILE={
   ig:'nanoca.jp',                               // Instagram（nanoca公式）
   ig2:'shiho.jpg',                              // Instagram（詩帆個人）
   fb:'https://www.facebook.com/shiho.oura.9',   // Facebook（個人）
+  hp:'https://nanoca-japan.github.io/',          // 公式サイト（nanoca）
 }
 const MEISHI=(()=>{try{return new URLSearchParams(location.search).has('meishi')}catch(e){return false}})()
 /* ── 著作の見張り番（f45）──
@@ -774,9 +775,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   const band=document.createElement('div');band.id='meishi-band';band.textContent='─ 声名刺モード ─'
   document.body.insertBefore(band,document.body.firstChild)
   const h=document.querySelector('#s-rec .h1')
-  if(h)h.innerHTML='声名刺をつくります。<br>挨拶の声を、録音してください。'
+  if(h)h.innerHTML='はじめまして、を<br>聴かせてください。'
   const sub=document.querySelector('#s-rec .sub')
-  if(sub)sub.innerHTML='例：「◯◯さん、お会いできて光栄です」。<br>この声から、その方だけの花束が咲きます。録音を終えると、そのまま声名刺の作成へ進みます。'
+  if(sub)sub.innerHTML='「はじめまして」と、ひとこと話しかけてください。<br>この声から、あなただけの花が咲きます。このあと出るQRを読み込むと、ご自分のスマホに届きます。<br>声そのものは残らず、花の記録だけが大浦の手元に残ります。'
   /* 5回トントンで入ったこの録音画面からも、出会いの帳をひらける（録音しなくても、いつでも見返せる秘密の入口） */
   try{
     const rec=document.getElementById('s-rec')
@@ -794,6 +795,7 @@ function renderContactCard(note,withSave){
   const cc=document.getElementById('card-contact');if(!cc)return
   const esc=x=>String(x||'').replace(/[<>&"]/g,'')
   const rows=[]
+  if(CARD_PROFILE.hp)rows.push('<a href="'+esc(CARD_PROFILE.hp)+'" target="_blank" rel="noopener">Website ─ nanoca</a>')
   if(CARD_PROFILE.ig)rows.push('<a href="https://instagram.com/'+esc(CARD_PROFILE.ig)+'" target="_blank" rel="noopener">Instagram ─ nanoca</a>')
   if(CARD_PROFILE.ig2)rows.push('<a href="https://instagram.com/'+esc(CARD_PROFILE.ig2)+'" target="_blank" rel="noopener">Instagram ─ 詩帆</a>')
   if(CARD_PROFILE.ml)rows.push('<a href="mailto:'+esc(CARD_PROFILE.ml)+'">Mail</a>')
@@ -813,7 +815,7 @@ function meishiCardBlob(){
     if(!src||!src.width){res(null);return}
     try{if(viz1&&viz1.snap)viz1.snap()}catch(e){}
     const W=src.width,H=src.height
-    const padT=Math.round(H*0.16),padB=Math.round(H*0.24)
+    const padT=Math.round(H*0.16),padB=Math.round(H*0.28)
     const cv=document.createElement('canvas');cv.width=W;cv.height=H+padT+padB
     const ctx=cv.getContext('2d')
     ctx.fillStyle='#14161c';ctx.fillRect(0,0,cv.width,cv.height)
@@ -826,18 +828,19 @@ function meishiCardBlob(){
     ctx.fillText(MEISHI_MSG,W/2,padT*0.32)
     ctx.fillStyle='rgba(196,192,178,0.85)'
     ctx.font=`${fx(0.028,padB*0.13)}px ${mono}`
-    ctx.fillText(CARD_PROFILE.co,W/2,H+padT+padB*0.16)
+    ctx.fillText(CARD_PROFILE.co,W/2,H+padT+padB*0.14)
     ctx.fillStyle='rgba(240,237,226,0.97)'
     ctx.font=`${fx(0.075,padB*0.30)}px ${serif}`
-    ctx.fillText(CARD_PROFILE.nm,W/2,H+padT+padB*0.40)
+    ctx.fillText(CARD_PROFILE.nm,W/2,H+padT+padB*0.34)
     ctx.fillStyle='rgba(196,192,178,0.9)'
     ctx.font=`${fx(0.030,padB*0.13)}px ${mono}`
-    ctx.fillText(CARD_PROFILE.ttl,W/2,H+padT+padB*0.60)
+    ctx.fillText(CARD_PROFILE.ttl,W/2,H+padT+padB*0.51)
     ctx.fillStyle='rgba(196,192,178,0.8)'
     ctx.font=`${fx(0.026,padB*0.11)}px ${mono}`
     const l1='Instagram  '+(CARD_PROFILE.ig||'')+(CARD_PROFILE.ig2?(' / '+CARD_PROFILE.ig2):'')
-    ctx.fillText(l1,W/2,H+padT+padB*0.78)
-    ctx.fillText('Mail  '+(CARD_PROFILE.ml||''),W/2,H+padT+padB*0.91)
+    ctx.fillText(l1,W/2,H+padT+padB*0.67)
+    ctx.fillText('Mail  '+(CARD_PROFILE.ml||''),W/2,H+padT+padB*0.78)
+    if(CARD_PROFILE.hp)ctx.fillText('Web  '+CARD_PROFILE.hp.replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,H+padT+padB*0.89)
     cv.toBlob(b=>res(b),'image/png')
   })
 }
@@ -896,8 +899,9 @@ function meishiPreRecord(){                                   // 最初の誕生
         g.fillText(CARD_PROFILE.ttl,W0/2,H0+padT+padB*0.58)
         g.fillStyle='rgba(196,192,178,0.78)'
         g.font=`400 ${fx(0.024,padB*0.09)}px ${maru}`
-        g.fillText('Instagram  '+(CARD_PROFILE.ig||'')+(CARD_PROFILE.ig2?(' / '+CARD_PROFILE.ig2):''),W0/2,H0+padT+padB*0.76)
-        g.fillText('Mail  '+(CARD_PROFILE.ml||''),W0/2,H0+padT+padB*0.88)
+        g.fillText('Instagram  '+(CARD_PROFILE.ig||'')+(CARD_PROFILE.ig2?(' / '+CARD_PROFILE.ig2):''),W0/2,H0+padT+padB*0.72)
+        g.fillText('Mail  '+(CARD_PROFILE.ml||''),W0/2,H0+padT+padB*0.82)
+        if(CARD_PROFILE.hp)g.fillText('Web  '+CARD_PROFILE.hp.replace(/^https?:\/\//,'').replace(/\/$/,''),W0/2,H0+padT+padB*0.92)
         g.globalAlpha=1
       }
       if(track&&track.requestFrame){try{track.requestFrame()}catch(e){}}        // 毎フレーム明示的に送る＝止まらない
@@ -989,9 +993,9 @@ const CARDM=(()=>{try{return new URLSearchParams(location.search).has('card')}ca
 document.addEventListener('DOMContentLoaded',()=>{
   if(!CARDM)return
   document.body.classList.add('card-mode')
-  const h=document.querySelector('#s-rec .h1');if(h)h.innerHTML='声を、聴かせてください。'
+  const h=document.querySelector('#s-rec .h1');if(h)h.innerHTML='はじめまして、を<br>聴かせてください。'
   /* 体験版の一言（RED TOKYO など、審査の方が開いたときに「何の体験か」が分かるように） */
-  if(h){const n=document.createElement('div');n.style.cssText='font-size:10px;letter-spacing:.08em;color:var(--ink3);line-height:1.9;margin-top:8px';n.textContent='声標本の実演です。録音した声の測定値が、決まった規則に従って花として咲きます。';h.insertAdjacentElement('afterend',n)}
+  if(h){const n=document.createElement('div');n.style.cssText='font-size:10px;letter-spacing:.08em;color:var(--ink3);line-height:1.9;margin-top:8px';n.textContent='「はじめまして」と、ひとこと話しかけてください。この声から、あなただけの花が咲きます。声そのものは、どこにも送られません。';h.insertAdjacentElement('afterend',n)}
 })
 /* KHQR — 最小QRエンコーダ（byteモード・EC=M・マスク自動）。ISO/IEC 18004準拠。
    出力: {size, get(x,y)->0|1} */
@@ -1144,7 +1148,7 @@ function meishiQRShow(url){
   if(!ov){
     ov=document.createElement('div');ov.id='meishi-qr'
     ov.innerHTML='<div class="mq-in"><p class="mq-l">声名刺</p><canvas></canvas>'+
-      '<p class="mq-h">相手のカメラを、かざしてもらってください。<br>読み取った方のスマホで、あなたの声の花束が咲きます。</p>'+
+      '<p class="mq-h">相手のカメラを、かざしてもらってください。<br>「はじめまして」の花が、読み取った方のスマホで咲きます。</p>'+
       '<div class="mq-row"><button onclick="meishiQRLink()">リンクを共有</button><button onclick="document.getElementById(\'meishi-qr\').style.display=\'none\'">とじる</button></div></div>'
     document.body.appendChild(ov)
   }
@@ -1159,10 +1163,10 @@ function meishiQRShow(url){
 }
 function meishiQRLink(){
   const url=window._meishiURL;if(!url)return
-  if(navigator.share)navigator.share({title:'名刺 ｜ '+CARD_PROFILE.co,text:CARD_PROFILE.co+' '+CARD_PROFILE.nm+'より、あなただけに宛てた名刺が届いています。',url}).catch(()=>{})
+  if(navigator.share)navigator.share({title:'名刺 ｜ '+CARD_PROFILE.co,text:CARD_PROFILE.co+' '+CARD_PROFILE.nm+'より、声名刺が届いています。あなたの「はじめまして」が花になりました。',url}).catch(()=>{})
   else try{navigator.clipboard&&navigator.clipboard.writeText(url).catch(()=>{})}catch(e){}
 }
-/* ── 出会いの帳：声名刺を渡した相手の、声・日付・花を綴じる店主の帳面 ──
+/* ── 出会いの帳：声名刺を渡した相手の、日付・花を綴じる店主の帳面（12/4から相手の声は残さない） ──
    サーバー無し＝IndexedDB（この端末のこのブラウザの中だけ）。受け手には一切見えない */
 const DEAI=(()=>{
   let dbp=null
@@ -1195,7 +1199,7 @@ async function deaiSave(url){
     _deaiSavedURL=url
     await DEAI.add({ts:Date.now(),name:'',url,sid:design?design.sid:'',
       dur:metrics&&metrics.dur?Math.round(metrics.dur*10)/10:0,
-      audio:audioBlob||null,mime:audioBlob?audioBlob.type:''})
+      audio:null,mime:''})                                  // 相手の声は残さない（花の記録だけ・12/4 詩帆さん）
     deaiCount()
     {                                                       // 自動転送（失敗しても帳は無事）
       try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -1297,7 +1301,7 @@ function meishiShare(how){
     const hint=document.getElementById('meishi-hint')
     if(how==='link'){                                     // オンライン：共有シートから LINE・メールへ
       if(navigator.share){
-        navigator.share({title:'名刺 ｜ '+CARD_PROFILE.co,text:CARD_PROFILE.co+' '+CARD_PROFILE.nm+'より、あなただけに宛てた名刺が届いています。',url}).catch(()=>{})
+        navigator.share({title:'名刺 ｜ '+CARD_PROFILE.co,text:CARD_PROFILE.co+' '+CARD_PROFILE.nm+'より、声名刺が届いています。あなたの「はじめまして」が花になりました。',url}).catch(()=>{})
         if(hint)hint.textContent='共有画面をひらきました。LINEやメールを選んでお送りください（リンクもコピー済み）'
       }else{
         if(hint)hint.textContent='声名刺のリンクをコピーしました。LINEやメールに貼ってお送りください'
@@ -1388,13 +1392,13 @@ function openGift(){                                     // 受け取る：こ�
       }
       setTimeout(()=>{try{meishiPreRecord()}catch(e){_meishiRecFail=true}},600)   // 最初の誕生を裏でそのまま録画（画面は何も変わらない）
       setTimeout(()=>{const mn=document.getElementById('meishi-name');if(mn)mn.classList.add('on')},12800)
-      setTimeout(()=>renderContactCard('',true),15200)
+      setTimeout(()=>renderContactCard('あなたの「はじめまして」が、花になりました。',true),15200)
     }
     const gk=document.getElementById('gift-keep');if(gk)gk.style.display=GIFT.c?'none':'block'   // 声名刺＝セールスの前の自己紹介。売り場への扉は出さない
     try{const vb=document.querySelector('#s-map [onclick*="voiceLoopToggle"]')             // 受け手にとって「あなたの声」ではない（Opus磨き済み）
-      if(vb&&!vb.classList.contains('on'))vb.textContent=GIFT.c?'♪ あなたの名を呼んだ声の、調べをながす':'♪ 贈られた声の、調べをながす'
+      if(vb&&!vb.classList.contains('on'))vb.textContent=GIFT.c?'♪ あなたの「はじめまして」の、調べをながす':'♪ 贈られた声の、調べをながす'
       const vd=document.getElementById('voice-desc')                                       // 説明の一行も、受け手の視点に正す
-      if(vd)vd.textContent=GIFT.c?'いま流れているのは、あなたの名を呼んだ声の高さを、そのまま音階に写した旋律です':'いま流れているのは、贈られた声の高さを、そのまま音階に写した旋律です'
+      if(vd)vd.textContent=GIFT.c?'いま流れているのは、あなたの「はじめまして」の声の高さを、そのまま音階に写した旋律です':'いま流れているのは、贈られた声の高さを、そのまま音階に写した旋律です'
     }catch(e){}
     goTo('s-map')
     try{if(!voiceLoop.on){const b=document.querySelector('#s-map [onclick*="voiceLoopToggle"]');voiceLoopToggle(b)}}catch(e){}
@@ -1406,7 +1410,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.body.classList.add('gift-mode')               // 受け手には、贈られた花の世界だけを見せる
   const cover=document.createElement('div')
   cover.id='gift-cover'
-  cover.innerHTML='<div class="gc-in"><p class="gc-l">'+(GIFT.c?'あなただけに宛てた名刺が届いています':'あなたへ、声の花束が届いています')+'</p>'+
+  cover.innerHTML='<div class="gc-in"><p class="gc-l">'+(GIFT.c?'あなたの「はじめまして」が、花になりました':'あなたへ、声の花束が届いています')+'</p>'+
     (GIFT.f?'<p class="gc-f">'+String(GIFT.f).replace(/[<>&]/g,'')+' より</p>':'')+
     '<button class="gc-btn" onclick="openGift()">受け取る（音がながれます）</button></div>'
   document.body.appendChild(cover)
@@ -1587,7 +1591,7 @@ function goTo(id){
     el.classList.toggle('done', id==='s-cpl' ? n<3 : n<p)
   })
   if(id==='s-map') setTimeout(()=>initSpecimen('mc','mapwrap',1),80)
-  if(id==='s-map'&&CARDM&&!window._cardT)window._cardT=setTimeout(()=>renderContactCard('いま咲いたのは、声標本の実演です。実物の声標本は、声から設計した光を通す帯に花を添えた一点物としてお届けします。'),26000)
+  if(id==='s-map'&&CARDM&&!window._cardT)window._cardT=setTimeout(()=>renderContactCard('あなたの「はじめまして」が、花になりました。これは声標本の実演です。実物は、声から設計した光を通す帯に花を添えた一点物としてお届けします。'),26000)
   if(id==='s-det'){
     document.getElementById('d-sid').textContent = design?design.sid:''
     setTimeout(()=>initSpecimen('mc2','mapwrap2',2),80)
